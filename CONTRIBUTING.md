@@ -24,9 +24,9 @@ Flipjack is a **well-designed, lightweight** feature-toggle library where featur
 
 ### Claiming an issue
 
-Comment **`/assign`** on an issue to take it; it's assigned to you automatically. Put the
-command on the first line of your comment, for example `Hi! /assign`. A few rules keep things
-fair for everyone:
+Comment **`/assign`** on an issue to take it; it's assigned to you automatically. It can go
+anywhere in your comment, on a line of its own or in a sentence, but not in a quote or a code
+block. A few rules keep things fair for everyone:
 
 - **One issue at a time.** You can be assigned to one open issue. Once it's closed (usually
   when your pull request is merged), or you release it, you can take another.
@@ -60,6 +60,15 @@ on Java 17 against Spring Boot 3.3 and 3.4, and once more against Spring Boot 4.
 mvn verify -Dspring-boot.version=4.1.2
 ```
 
+The [runnable example](examples/flipjack-examples/README.md) is a separate project that uses the
+installed Flipjack snapshot, so `mvn verify` doesn't build it. CI builds and tests it too; if you
+change public API or the example, run it locally as well:
+
+```sh
+mvn install
+mvn -f examples/flipjack-examples/pom.xml verify
+```
+
 CI also scans the dependencies, test scope included, for known vulnerabilities with
 [OSV-Scanner](https://google.github.io/osv-scanner/), for both Spring Boot versions, and fails
 the build if it finds any (see `.github/scripts/osv-scan.sh`). To run the same scan locally
@@ -72,7 +81,8 @@ osv-scanner scan source -L flipjack-core/target/bom.cdx.json \
 ```
 
 If it reports a dependency that Spring Boot manages, and no Spring Boot patch release fixes it,
-override the version in the parent `pom.xml` the way `jackson.version` and `log4j.version` do.
+override the version in the parent `pom.xml` the way `jackson.version` and `log4j.version` do,
+and set the same property in `examples/flipjack-examples/pom.xml`, which keeps its own copy.
 
 ## Pull requests
 
