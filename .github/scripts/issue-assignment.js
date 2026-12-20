@@ -4,8 +4,26 @@
 
 const INACTIVITY_DAYS = 14;
 
-// /assign or /unassign anywhere in the first line, optionally followed by @user
+// /assign or /unassign on any line, optionally followed by @user
 const COMMAND = /(?:^|\s)(\/(?:un)?assign)\b(?:\s+(@[\w-]+))?/i;
+
+// the first command in a comment, skipping quoted lines (> ...) and fenced code blocks,
+// so quoting someone else's /assign doesn't assign you
+function findCommand(body) {
+  let fenced = false;
+  for (const line of body.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('```') || trimmed.startsWith('~~~')) {
+      fenced = !fenced;
+    } else if (!fenced && !trimmed.startsWith('>')) {
+      const match = trimmed.match(COMMAND);
+      if (match) {
+        return match;
+      }
+    }
+  }
+  return [];
+}
 
 // plain-language requests to take an issue; only ever answered with a hint, never assigned
 const A = "['’]"; // straight or curly apostrophe
@@ -24,8 +42,7 @@ module.exports = async ({ github, context }) => {
     return;
   }
 
-  const firstLine = comment.body.trim().split('\n')[0];
-  const [, command = '', target] = firstLine.match(COMMAND) || [];
+  const [, command = '', target] = findCommand(comment.body);
   const user = comment.user.login;
   const number = context.payload.issue.number;
 
