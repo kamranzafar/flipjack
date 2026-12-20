@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Twice a week on main, so pull requests always have a fresh dependency cache to start from:
+  # a pull request can only restore caches saved on its own branch or on main, and GitHub
+  # drops a cache that hasn't been used for 7 days.
+  schedule:
+    - cron: '17 5 * * 1,4'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,6 +18,11 @@ permissions:
 env:
   # Spring Boot 4 line tested alongside the default (3.5, in pom.xml)
   SPRING_BOOT_4_VERSION: 4.1.2
+  # Maven Central sometimes answers runners with 429 Too Many Requests. Maven retries those,
+  # but by default only 3 times, 5s apart and growing (about 30s an artifact); allow longer.
+  MAVEN_ARGS: >-
+    -Daether.connector.http.retryHandler.count=6
+    -Daether.connector.http.retryHandler.interval=10000
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -42,7 +53,16 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+
+      # One cache per kind of job and Spring Boot line, so each holds what that job downloads.
+      # The key hashes the workflow too, since it sets the Spring Boot versions other than 3.5.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/org/kamranzafar/flipjack
+          key: maven-build-${{ matrix.spring-boot }}-${{ hashFiles('**/pom.xml', '.github/workflows/build.yml') }}
+          restore-keys: maven-build-${{ matrix.spring-boot }}-
 
       - name: Build and test
         run: mvn --batch-mode --no-transfer-progress install ${{ matrix.maven-args }}
@@ -70,7 +90,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
+
+      # Its own cache: see the build job.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/org/kamranzafar/flipjack
+          key: maven-build-4.1-${{ hashFiles('**/pom.xml', '.github/workflows/build.yml') }}
+          restore-keys: maven-build-4.1-
 
       - name: Build and test
         run: mvn --batch-mode --no-transfer-progress install -Dspring-boot.version=${SPRING_BOOT_4_VERSION}
@@ -109,7 +137,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
+
+      # Its own cache: see the build job.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/org/kamranzafar/flipjack
+          key: maven-scan-${{ matrix.spring-boot }}-${{ hashFiles('**/pom.xml', '.github/workflows/build.yml') }}
+          restore-keys: maven-scan-${{ matrix.spring-boot }}-
 
       - name: Scan dependencies for known vulnerabilities (OSV)
         run: .github/scripts/osv-scan.sh ${{ matrix.maven-args }}
