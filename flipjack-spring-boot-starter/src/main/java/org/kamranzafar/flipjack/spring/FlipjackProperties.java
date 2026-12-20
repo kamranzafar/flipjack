@@ -67,34 +67,74 @@ public class FlipjackProperties {
      */
     private Set<String> inlineFeatures = new LinkedHashSet<>();
 
+    /**
+     * Returns the state used for features that have no explicit entry.
+     *
+     * @return {@code true} if features without an explicit entry are enabled by default
+     */
     public boolean isDefaultEnabled() {
         return defaultEnabled;
     }
 
+    /**
+     * Sets the state used for features that have no explicit entry.
+     *
+     * @param defaultEnabled {@code true} to enable features without an explicit entry by default
+     */
     public void setDefaultEnabled(boolean defaultEnabled) {
         this.defaultEnabled = defaultEnabled;
     }
 
+    /**
+     * Returns the feature name to enabled flag map.
+     *
+     * @return the configured toggles
+     */
     public Map<String, Boolean> getToggles() {
         return toggles;
     }
 
+    /**
+     * Sets the feature name to enabled flag map.
+     *
+     * @param toggles the configured toggles
+     */
     public void setToggles(Map<String, Boolean> toggles) {
         this.toggles = toggles;
     }
 
+    /**
+     * Returns the startup consistency check mode.
+     *
+     * @return the consistency check mode
+     */
     public ConsistencyCheck getConsistencyCheck() {
         return consistencyCheck;
     }
 
+    /**
+     * Sets the startup consistency check mode.
+     *
+     * @param consistencyCheck the consistency check mode
+     */
     public void setConsistencyCheck(ConsistencyCheck consistencyCheck) {
         this.consistencyCheck = consistencyCheck;
     }
 
+    /**
+     * Returns features checked inline, counted as used by the consistency check.
+     *
+     * @return the inline feature names
+     */
     public Set<String> getInlineFeatures() {
         return inlineFeatures;
     }
 
+    /**
+     * Sets features checked inline, counted as used by the consistency check.
+     *
+     * @param inlineFeatures the inline feature names
+     */
     public void setInlineFeatures(Set<String> inlineFeatures) {
         this.inlineFeatures = inlineFeatures;
     }
