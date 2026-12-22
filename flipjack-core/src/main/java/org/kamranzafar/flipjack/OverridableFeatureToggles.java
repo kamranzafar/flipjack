@@ -31,6 +31,11 @@ public final class OverridableFeatureToggles implements FeatureToggles {
     private final FeatureToggles delegate;
     private final ConcurrentMap<String, Boolean> overrides = new ConcurrentHashMap<>();
 
+    /**
+     * Starts with no overrides, so {@code delegate} decides every feature.
+     *
+     * @param delegate the source used for features that are not overridden
+     */
     public OverridableFeatureToggles(FeatureToggles delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
     }
@@ -50,6 +55,13 @@ public final class OverridableFeatureToggles implements FeatureToggles {
         return override != null ? override : delegate.isEnabled(feature, context);
     }
 
+    /**
+     * Forces {@code feature} on or off, whatever the source says.
+     *
+     * @param feature the feature to override; not null
+     * @param enabled the forced state
+     * @return this, for chaining
+     */
     public OverridableFeatureToggles override(String feature, boolean enabled) {
         overrides.put(Objects.requireNonNull(feature, "feature"), enabled);
         return this;
@@ -57,17 +69,30 @@ public final class OverridableFeatureToggles implements FeatureToggles {
 
     /**
      * Hands {@code feature} back to the source.
+     *
+     * @param feature the feature whose override is removed
+     * @return this, for chaining
      */
     public OverridableFeatureToggles clearOverride(String feature) {
         overrides.remove(feature);
         return this;
     }
 
+    /**
+     * Hands every feature back to the source.
+     *
+     * @return this, for chaining
+     */
     public OverridableFeatureToggles clearOverrides() {
         overrides.clear();
         return this;
     }
 
+    /**
+     * The overrides currently in force.
+     *
+     * @return an unmodifiable copy, keyed by feature name
+     */
     public Map<String, Boolean> overrides() {
         return Map.copyOf(overrides);
     }

@@ -38,6 +38,12 @@ public final class CachingFeatureToggles implements FeatureToggles {
     private final LongSupplier nanoClock;
     private final ConcurrentMap<String, Entry> cache = new ConcurrentHashMap<>();
 
+    /**
+     * Creates a cache in front of {@code delegate}.
+     *
+     * @param delegate the source to query when a cached state is missing or expired
+     * @param ttl how long a looked-up state is served from the cache; must not be negative
+     */
     public CachingFeatureToggles(FeatureToggles delegate, Duration ttl) {
         this(delegate, ttl, System::nanoTime);
     }
@@ -74,11 +80,16 @@ public final class CachingFeatureToggles implements FeatureToggles {
 
     /**
      * Forces the next lookup of {@code feature} to go to the source.
+     *
+     * @param feature the feature whose cached state is dropped
      */
     public void invalidate(String feature) {
         cache.remove(feature);
     }
 
+    /**
+     * Forces the next lookup of every feature to go to the source.
+     */
     public void invalidateAll() {
         cache.clear();
     }

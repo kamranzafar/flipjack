@@ -32,5 +32,11 @@ import java.util.Map;
 @FunctionalInterface
 public interface FeatureToggleLoader {
 
+    /**
+     * Loads the current state of every toggle.
+     *
+     * @return toggle states keyed by feature name
+     * @throws Exception if the toggles can't be loaded; the last good state is kept
+     */
     Map<String, ?> load() throws Exception;
 }

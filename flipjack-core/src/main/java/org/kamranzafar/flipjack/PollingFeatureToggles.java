@@ -52,6 +52,13 @@ public final class PollingFeatureToggles implements FeatureToggles {
      */
     @FunctionalInterface
     public interface ChangeListener {
+        /**
+         * Called once for each feature whose state differs from the previous load.
+         *
+         * @param feature the feature that changed
+         * @param previous its state before the load, or {@code null} if it was absent
+         * @param current its state after the load, or {@code null} if it is now absent
+         */
         void onChange(String feature, Boolean previous, Boolean current);
     }
 
@@ -90,6 +97,12 @@ public final class PollingFeatureToggles implements FeatureToggles {
         this.task = executor.scheduleWithFixedDelay(this::poll, intervalNanos, intervalNanos, TimeUnit.NANOSECONDS);
     }
 
+    /**
+     * Starts configuring toggles that load through {@code loader}.
+     *
+     * @param loader supplies every toggle on each load
+     * @return a builder with the default settings
+     */
     public static Builder builder(FeatureToggleLoader loader) {
         return new Builder(loader);
     }
@@ -112,6 +125,8 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
     /**
      * The current toggle state as last loaded (immutable).
+     *
+     * @return toggle states keyed by feature name; empty until a load has succeeded
      */
     public Map<String, Boolean> snapshot() {
         return snapshot;
@@ -127,6 +142,8 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
     /**
      * When the last successful load completed; empty if none has. Useful for health checks.
+     *
+     * @return the completion time of the last successful load
      */
     public Optional<Instant> lastLoaded() {
         return Optional.ofNullable(lastLoaded);
@@ -200,6 +217,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
         }
     }
 
+    /**
+     * Configures and builds {@link PollingFeatureToggles}; create one with {@link #builder}.
+     */
     public static final class Builder {
 
         private final FeatureToggleLoader loader;
@@ -217,6 +237,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * Delay between loads (default 30 seconds).
+         *
+         * @param interval the delay; must be positive
+         * @return this builder
          */
         public Builder interval(Duration interval) {
             if (interval.isZero() || interval.isNegative()) {
@@ -228,6 +251,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * State for features absent from the store (default {@code false}).
+         *
+         * @param defaultEnabled the state to use for absent features
+         * @return this builder
          */
         public Builder defaultEnabled(boolean defaultEnabled) {
             this.defaultEnabled = defaultEnabled;
@@ -237,6 +263,8 @@ public final class PollingFeatureToggles implements FeatureToggles {
         /**
          * Fail {@link #build()} if the first load fails. By default the service starts with
          * defaults and keeps retrying, which suits defaults that are the safe, old behaviour.
+         *
+         * @return this builder
          */
         public Builder requireInitialLoad() {
             this.requireInitialLoad = true;
@@ -245,6 +273,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * Receives load failures (default: logged as a warning).
+         *
+         * @param errorHandler called with each failure; anything it throws is ignored
+         * @return this builder
          */
         public Builder onLoadError(Consumer<Exception> errorHandler) {
             this.errorHandler = Objects.requireNonNull(errorHandler, "errorHandler");
@@ -253,6 +284,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * Receives per-feature changes, including the initial load; useful for audit logs.
+         *
+         * @param changeListener called for each changed feature
+         * @return this builder
          */
         public Builder onChange(ChangeListener changeListener) {
             this.changeListener = Objects.requireNonNull(changeListener, "changeListener");
@@ -261,6 +295,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * Polls on this executor instead of a private daemon thread; it is not shut down on close.
+         *
+         * @param executor the executor to schedule loads on
+         * @return this builder
          */
         public Builder executor(ScheduledExecutorService executor) {
             this.executor = Objects.requireNonNull(executor, "executor");
@@ -269,6 +306,9 @@ public final class PollingFeatureToggles implements FeatureToggles {
 
         /**
          * Loads once synchronously, then starts polling.
+         *
+         * @return the running toggles
+         * @throws IllegalStateException if {@link #requireInitialLoad()} was set and the first load fails
          */
         public PollingFeatureToggles build() {
             return new PollingFeatureToggles(this);

@@ -30,6 +30,9 @@ import java.util.Optional;
  */
 public final class FeatureContext {
 
+    /**
+     * No subject and no attributes.
+     */
     public static final FeatureContext EMPTY = new FeatureContext(null, Map.of());
 
     private final String subject;
@@ -42,6 +45,9 @@ public final class FeatureContext {
 
     /**
      * A context for {@code subject}, such as a user or tenant id.
+     *
+     * @param subject who or what the toggle is evaluated for; not null
+     * @return a context with that subject and no attributes
      */
     public static FeatureContext of(String subject) {
         return new FeatureContext(Objects.requireNonNull(subject, "subject"), Map.of());
@@ -49,6 +55,10 @@ public final class FeatureContext {
 
     /**
      * A copy with {@code key} set to {@code value}.
+     *
+     * @param key the attribute name; not null
+     * @param value the attribute value; not null
+     * @return a new context; this one is unchanged
      */
     public FeatureContext with(String key, String value) {
         Map<String, String> copy = new LinkedHashMap<>(attributes);
@@ -56,20 +66,38 @@ public final class FeatureContext {
         return new FeatureContext(subject, Map.copyOf(copy));
     }
 
+    /**
+     * The subject this context is for, if any.
+     *
+     * @return the subject, or empty if none was given
+     */
     public Optional<String> subject() {
         return Optional.ofNullable(subject);
     }
 
+    /**
+     * All attributes of this context.
+     *
+     * @return an unmodifiable map of attribute names to values
+     */
     public Map<String, String> attributes() {
         return attributes;
     }
 
+    /**
+     * Looks up one attribute.
+     *
+     * @param key the attribute name
+     * @return the attribute's value, or empty if it isn't set
+     */
     public Optional<String> attribute(String key) {
         return Optional.ofNullable(attributes.get(key));
     }
 
     /**
      * True if there is neither a subject nor any attribute.
+     *
+     * @return {@code true} if this context carries nothing
      */
     public boolean isEmpty() {
         return subject == null && attributes.isEmpty();

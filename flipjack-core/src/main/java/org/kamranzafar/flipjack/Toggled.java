@@ -25,12 +25,16 @@ public interface Toggled {
 
     /**
      * Names of every feature (class and method level) this proxy checks.
+     *
+     * @return the checked feature names
      */
     Set<String> toggledFeatures();
 
     /**
      * Classes named by {@code fallback} in this component's {@link Toggleable} annotations,
      * so a DI integration can check they exist before the first disabled call looks them up.
+     *
+     * @return the fallback classes; empty by default
      */
     default Set<Class<?>> fallbackTypes() {
         return Set.of();

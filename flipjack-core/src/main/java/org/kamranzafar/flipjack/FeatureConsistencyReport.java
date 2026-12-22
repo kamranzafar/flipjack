@@ -31,20 +31,41 @@ public record FeatureConsistencyReport(Set<String> missingFromStore, Set<String>
 
     private static final System.Logger LOG = System.getLogger(FeatureConsistencyReport.class.getName());
 
+    /**
+     * Keeps sorted, unmodifiable copies of both sets.
+     *
+     * @param missingFromStore features used by code but absent from the store
+     * @param unusedInStore features in the store but not used by code
+     */
     public FeatureConsistencyReport {
         missingFromStore = Collections.unmodifiableSet(new TreeSet<>(missingFromStore));
         unusedInStore = Collections.unmodifiableSet(new TreeSet<>(unusedInStore));
     }
 
+    /**
+     * Whether code and store agree, with nothing missing and nothing unused.
+     *
+     * @return {@code true} if both sets are empty
+     */
     public boolean isConsistent() {
         return missingFromStore.isEmpty() && unusedInStore.isEmpty();
     }
 
+    /**
+     * Describes the missing features in a message suitable for a log.
+     *
+     * @return a message listing {@link #missingFromStore()}
+     */
     public String describeMissing() {
         return "Features used by code but missing from the toggle store (running with defaults; "
                 + "check for typos): " + missingFromStore;
     }
 
+    /**
+     * Describes the unused features in a message suitable for a log.
+     *
+     * @return a message listing {@link #unusedInStore()}
+     */
     public String describeUnused() {
         return "Features in the toggle store that no code uses (stale toggles, or inline checks "
                 + "not declared): " + unusedInStore;
