@@ -41,6 +41,8 @@ public @interface Toggleable {
 
     /**
      * The feature name looked up in {@link FeatureToggles}.
+     *
+     * @return the feature name
      */
     String value();
 
@@ -49,6 +51,8 @@ public @interface Toggleable {
      * implement all proxied interfaces; at method level, the method's interface.
      * Instances come from {@code ToggledFeature.Builder.fallback(...)} or a
      * {@link FallbackResolver}. {@code Void.class} means none.
+     *
+     * @return the fallback class, or {@code Void.class} for none
      */
     Class<?> fallback() default Void.class;
 
@@ -56,6 +60,8 @@ public @interface Toggleable {
      * Method level only: name of a method on the same class, with the same parameter
      * types and a compatible return type, called when the feature is off. It may be
      * private. Cannot be combined with {@link #fallback()}.
+     *
+     * @return the fallback method's name, or an empty string for none
      */
     String fallbackMethod() default "";
 
@@ -63,6 +69,8 @@ public @interface Toggleable {
      * What to do when the feature is off and no fallback is configured. Combining
      * {@code NO_OP} with {@link #fallback()} or {@link #fallbackMethod()} is rejected when
      * the proxy is built, since the fallback would always win.
+     *
+     * @return the behaviour when the feature is off and has no fallback
      */
     WhenDisabled whenDisabled() default WhenDisabled.THROW;
 }

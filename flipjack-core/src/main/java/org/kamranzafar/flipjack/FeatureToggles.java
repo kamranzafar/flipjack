@@ -40,17 +40,33 @@ import java.util.Set;
 @FunctionalInterface
 public interface FeatureToggles extends AutoCloseable {
 
+    /**
+     * Current state of {@code feature}.
+     *
+     * @param feature the feature name, as in {@link Toggleable#value()}
+     * @return {@code true} if the feature is on
+     */
     boolean isEnabled(String feature);
 
     /**
      * State of {@code feature} for {@code context}. Override this in sources that support
      * targeting; the default ignores the context. Decorators must override it too and pass
      * the context on, or it is silently dropped at that layer.
+     *
+     * @param feature the feature name
+     * @param context who or what the feature is evaluated for
+     * @return {@code true} if the feature is on for {@code context}
      */
     default boolean isEnabled(String feature, FeatureContext context) {
         return isEnabled(feature);
     }
 
+    /**
+     * The opposite of {@link #isEnabled(String)}, for readability at call sites.
+     *
+     * @param feature the feature name
+     * @return {@code true} if the feature is off
+     */
     default boolean isDisabled(String feature) {
         return !isEnabled(feature);
     }
@@ -59,6 +75,8 @@ public interface FeatureToggles extends AutoCloseable {
      * The features this source has explicit state for, if it can list them. Used by
      * {@link FeatureConsistency} to spot typos and stale toggles. Empty (the default) means
      * the source can't enumerate its features and the check is skipped.
+     *
+     * @return the known feature names, or empty if the source can't list them
      */
     default Optional<Set<String>> knownFeatures() {
         return Optional.empty();
@@ -73,6 +91,9 @@ public interface FeatureToggles extends AutoCloseable {
 
     /**
      * Caches each feature's state for {@code ttl}. See {@link CachingFeatureToggles}.
+     *
+     * @param ttl how long a looked-up state is reused
+     * @return the caching layer wrapping these toggles
      */
     default CachingFeatureToggles cached(Duration ttl) {
         return new CachingFeatureToggles(this, ttl);
@@ -81,6 +102,9 @@ public interface FeatureToggles extends AutoCloseable {
     /**
      * Never throws: on failure returns the last known state, else {@code defaultEnabled}.
      * See {@link FailSafeFeatureToggles}.
+     *
+     * @param defaultEnabled the state to use when the source fails and no state is known yet
+     * @return the fail-safe layer wrapping these toggles
      */
     default FailSafeFeatureToggles failSafe(boolean defaultEnabled) {
         return new FailSafeFeatureToggles(this, defaultEnabled);
@@ -88,6 +112,8 @@ public interface FeatureToggles extends AutoCloseable {
 
     /**
      * Adds a runtime override layer. See {@link OverridableFeatureToggles}.
+     *
+     * @return the override layer wrapping these toggles
      */
     default OverridableFeatureToggles withOverrides() {
         return new OverridableFeatureToggles(this);
@@ -95,6 +121,9 @@ public interface FeatureToggles extends AutoCloseable {
 
     /**
      * Reports every evaluation to {@code listener}. See {@link ObservedFeatureToggles}.
+     *
+     * @param listener receives every evaluation and its result
+     * @return the observing layer wrapping these toggles
      */
     default ObservedFeatureToggles observed(FeatureToggleListener listener) {
         return new ObservedFeatureToggles(this, listener);
