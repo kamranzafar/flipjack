@@ -33,6 +33,12 @@ public final class FailSafeFeatureToggles implements FeatureToggles {
      */
     @FunctionalInterface
     public interface ErrorHandler {
+        /**
+         * Called when the source throws while looking up a feature.
+         *
+         * @param feature the feature that was being looked up
+         * @param error what the source threw
+         */
         void onError(String feature, RuntimeException error);
     }
 
@@ -45,12 +51,22 @@ public final class FailSafeFeatureToggles implements FeatureToggles {
 
     /**
      * Logs failures as warnings through {@link System.Logger}.
+     *
+     * @param delegate the source to protect
+     * @param defaultEnabled the state to use when the source fails and no state is known yet
      */
     public FailSafeFeatureToggles(FeatureToggles delegate, boolean defaultEnabled) {
         this(delegate, defaultEnabled, (feature, error) -> LOG.log(System.Logger.Level.WARNING,
                 "Toggle lookup failed for '" + feature + "'; using last known or default state", error));
     }
 
+    /**
+     * Reports failures to {@code errorHandler}.
+     *
+     * @param delegate the source to protect
+     * @param defaultEnabled the state to use when the source fails and no state is known yet
+     * @param errorHandler receives each failure; anything it throws is ignored
+     */
     public FailSafeFeatureToggles(FeatureToggles delegate, boolean defaultEnabled, ErrorHandler errorHandler) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
         this.defaultEnabled = defaultEnabled;

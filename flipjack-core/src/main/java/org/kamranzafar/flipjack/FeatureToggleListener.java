@@ -21,10 +21,20 @@ package org.kamranzafar.flipjack;
 @FunctionalInterface
 public interface FeatureToggleListener {
 
+    /**
+     * Called for every evaluation.
+     *
+     * @param feature the evaluated feature
+     * @param enabled the result of the evaluation
+     */
     void onEvaluated(String feature, boolean enabled);
 
     /**
      * Called for every evaluation, with the context it was made for. Defaults to ignoring the context.
+     *
+     * @param feature the evaluated feature
+     * @param context the context the evaluation was made for; empty if none
+     * @param enabled the result of the evaluation
      */
     default void onEvaluated(String feature, FeatureContext context, boolean enabled) {
         onEvaluated(feature, enabled);

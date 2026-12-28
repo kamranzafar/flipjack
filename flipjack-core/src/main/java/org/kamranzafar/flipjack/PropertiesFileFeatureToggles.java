@@ -45,13 +45,24 @@ public final class PropertiesFileFeatureToggles implements FeatureToggles {
     private volatile FileTime loadedModifiedTime;
     private volatile long lastCheckNanos;
 
+    /**
+     * Reads every key in {@code file}, with features off by default, checking for changes
+     * every five seconds.
+     *
+     * @param file the properties file to read
+     */
     public PropertiesFileFeatureToggles(Path file) {
         this(file, "", false, Duration.ofSeconds(5));
     }
 
     /**
+     * Reads the keys in {@code file} that start with {@code prefix}.
+     *
+     * @param file           the properties file to read
      * @param prefix         only keys starting with this are read, with the prefix
      *                       stripped (for example {@code "features."}); use {@code ""} for all keys
+     * @param defaultEnabled the state of features missing from the file, or of every
+     *                       feature while the file is missing
      * @param reloadInterval how often to check the file for changes
      */
     public PropertiesFileFeatureToggles(Path file, String prefix, boolean defaultEnabled, Duration reloadInterval) {

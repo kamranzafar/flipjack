@@ -35,12 +35,24 @@ public final class FeatureConsistency {
     private FeatureConsistency() {
     }
 
+    /**
+     * Checks without any inline features.
+     *
+     * @param toggles the toggle store to compare against
+     * @param components objects to inspect; see {@link ToggledFeature#featuresUsedBy(Object)}
+     * @return empty if the source can't list its features (see {@link FeatureToggles#knownFeatures()})
+     */
     public static Optional<FeatureConsistencyReport> check(FeatureToggles toggles, Iterable<?> components) {
         return check(toggles, components, List.of());
     }
 
     /**
+     * Compares the features used by {@code components} and {@code inlineFeatures} with the
+     * features {@code toggles} holds.
+     *
+     * @param toggles the toggle store to compare against
      * @param components objects to inspect; see {@link ToggledFeature#featuresUsedBy(Object)}
+     * @param inlineFeatures features checked inline with {@code toggles.isEnabled(...)}
      * @return empty if the source can't list its features (see {@link FeatureToggles#knownFeatures()})
      */
     public static Optional<FeatureConsistencyReport> check(FeatureToggles toggles, Iterable<?> components,

@@ -25,10 +25,19 @@ import java.util.List;
 @FunctionalInterface
 public interface FallbackResolver {
 
+    /**
+     * Returns the instance to use as the fallback of the given type.
+     *
+     * @param type the fallback class named in {@link Toggleable#fallback()}
+     * @return an instance of {@code type}
+     */
     Object resolve(Class<?> type);
 
     /**
      * Resolves to the first given instance of the requested type.
+     *
+     * @param instances the candidate fallback instances
+     * @return a resolver that throws {@link IllegalStateException} when no candidate matches
      */
     static FallbackResolver of(Object... instances) {
         List<Object> candidates = List.of(instances);

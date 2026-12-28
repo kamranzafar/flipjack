@@ -24,14 +24,28 @@ public class FeatureDisabledException extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * The feature that was off.
+     */
     private final String feature;
 
+    /**
+     * Creates an exception whose message names the feature and the method that was called.
+     *
+     * @param feature the disabled feature
+     * @param method the method that was called while the feature was off
+     */
     public FeatureDisabledException(String feature, Method method) {
         super("Feature '" + feature + "' is disabled; cannot call "
                 + method.getDeclaringClass().getSimpleName() + "." + method.getName() + "()");
         this.feature = feature;
     }
 
+    /**
+     * The feature that was off.
+     *
+     * @return the disabled feature's name
+     */
     public String getFeature() {
         return feature;
     }

@@ -30,6 +30,12 @@ public final class ObservedFeatureToggles implements FeatureToggles {
     private final FeatureToggles delegate;
     private final FeatureToggleListener listener;
 
+    /**
+     * Reports each evaluation of {@code delegate} to {@code listener}.
+     *
+     * @param delegate the toggles to observe
+     * @param listener receives every evaluation and its result
+     */
     public ObservedFeatureToggles(FeatureToggles delegate, FeatureToggleListener listener) {
         this.delegate = Objects.requireNonNull(delegate, "delegate");
         this.listener = Objects.requireNonNull(listener, "listener");
