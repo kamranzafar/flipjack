@@ -1,0 +1,15 @@
+# Vulnerabilities the dependency scan ignores (see .github/scripts/osv-scan.sh). Only list one
+# when no release on that Spring Boot line fixes it and Flipjack itself isn't affected. Each
+# entry expires, so the scan fails again and the decision gets another look.
+
+# CVE-2026-59414
+[[IgnoredVulns]]
+id = "GHSA-qrf8-rpgm-gx6r"
+ignoreUntil = 2027-03-31
+reason = "No open-source fix for Spring Boot 3.5 (latest is 3.5.16). Flipjack doesn't use EndpointRequest or PathRequest."
+
+# CVE-2026-59282
+[[IgnoredVulns]]
+id = "GHSA-96vf-qc2m-7q49"
+ignoreUntil = 2027-03-31
+reason = "No open-source fix for Spring Framework 6.2 (latest is 6.2.19). Flipjack doesn't bind user-supplied property paths."

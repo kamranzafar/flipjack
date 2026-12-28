@@ -76,13 +76,17 @@ the build if it finds any (see `.github/scripts/osv-scan.sh`). To run the same s
 
 ```sh
 mvn cyclonedx:makeBom
-osv-scanner scan source -L flipjack-core/target/bom.cdx.json \
+osv-scanner scan source --config .github/osv-scanner.toml \
+    -L flipjack-core/target/bom.cdx.json \
     -L flipjack-spring-boot-starter/target/bom.cdx.json -L flipjack-openfeature/target/bom.cdx.json
 ```
 
 If it reports a dependency that Spring Boot manages, and no Spring Boot patch release fixes it,
 override the version in the parent `pom.xml` the way `jackson.version` and `log4j.version` do,
 and set the same property in `examples/flipjack-examples/pom.xml`, which keeps its own copy.
+
+If no release fixes it on that Spring Boot line and Flipjack isn't affected, ignore it in
+`.github/osv-scanner.toml`, with a reason and an expiry date.
 
 ## Pull requests
 
