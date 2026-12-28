@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Scans each module's resolved dependencies (test scope included) for known vulnerabilities
-# with OSV-Scanner, and exits non-zero if it finds any. Extra arguments go to Maven, for
-# example -Dspring-boot.version=4.1.2 to scan the dependencies of another Spring Boot line.
+# with OSV-Scanner, and exits non-zero if it finds any that .github/osv-scanner.toml doesn't
+# ignore. Extra arguments go to Maven, for example -Dspring-boot.version=4.1.2 to scan the
+# dependencies of another Spring Boot line.
 set -euo pipefail
 
 version="${OSV_SCANNER_VERSION:?set OSV_SCANNER_VERSION, for example v2.7.0}"
@@ -20,4 +21,4 @@ mvn --batch-mode --no-transfer-progress cyclonedx:makeBom "$@"
 
 args=()
 for bom in */target/bom.cdx.json; do args+=(-L "$bom"); done
-"$bin_dir/osv-scanner_linux_amd64" scan source "${args[@]}"
+"$bin_dir/osv-scanner_linux_amd64" scan source --config .github/osv-scanner.toml "${args[@]}"
